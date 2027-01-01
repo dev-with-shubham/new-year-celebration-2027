@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d1b">
+<title>Happy New Year 2027</title>
+<style>
+:root{--gold:#ffd985;--white:#fffaf0;--muted:#c5cada;--glass:#111a30d9}
+*{box-sizing:border-box}
+html{min-height:100%;background:#090d1b}
+body{margin:0;min-height:100vh;overflow-x:hidden;color:var(--white);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% 0%,#263b68 0,#111a32 42%,#080c18 100%);display:grid;place-items:center;padding:28px 15px}
+#fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+main{position:relative;z-index:1;width:min(760px,100%)}
+.card{position:relative;overflow:hidden;text-align:center;padding:clamp(28px,6vw,58px) clamp(20px,5vw,48px);border:1px solid #f5d58b70;border-radius:28px;background:linear-gradient(145deg,#17233beF,#10182beF 65%,#241a32ed);box-shadow:0 28px 90px #0008,inset 0 1px #fff2}
+.card:before{content:"";position:absolute;inset:10px;border:1px solid #f5d58b35;border-radius:20px;pointer-events:none}
+.eyebrow{color:var(--gold);font-size:.72rem;letter-spacing:.24em;text-transform:uppercase}
+.spark{font-size:2.2rem;margin:12px 0}
+h1{font-family:Georgia,serif;font-size:clamp(2.6rem,9vw,5.4rem);font-weight:500;line-height:.98;margin:12px 0;color:var(--white);text-shadow:0 4px 28px #ffd98530}
+h1 span{display:block;color:var(--gold);font-style:italic;margin-top:9px}
+#recipient{color:#fff;font-size:clamp(1.1rem,3.6vw,1.55rem);margin:20px 0 5px}
+#relation{color:#d8c9a8;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase}
+.divider{height:1px;width:min(300px,80%);margin:26px auto;background:linear-gradient(90deg,transparent,#f5d58b,transparent)}
+#wish{max-width:590px;margin:0 auto;color:#e8edf7;font-family:Georgia,serif;font-size:clamp(1.08rem,3vw,1.32rem);line-height:1.8;white-space:pre-line}
+.signature{margin-top:24px;color:var(--gold);font-family:Georgia,serif;font-style:italic;font-size:1.12rem}
+.year{font-size:clamp(3.2rem,12vw,6.2rem);font-weight:800;letter-spacing:.06em;line-height:1;margin:26px 0 18px;background:linear-gradient(180deg,#fff5cb,#e6ad4b);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 24px #f3b94b40)}
+.controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:25px}
+button{border:1px solid #ffdf9b;background:linear-gradient(135deg,#ffe7ad,#e8b75e);color:#261b12;padding:13px 21px;border-radius:999px;font-weight:750;font-size:.92rem;cursor:pointer;box-shadow:0 7px 24px #0004;transition:transform .18s,filter .18s}
+button:hover{transform:translateY(-2px);filter:brightness(1.08)}
+button:active{transform:scale(.97)}
+button.secondary{background:#ffffff0c;color:#fff;border-color:#ffffff55;box-shadow:none}
+.hint{margin:20px 0 0;color:#aeb9cd;font-size:.78rem}
+.footer{margin-top:22px;color:#9ba7bc;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase}
+#error{display:none;color:#ffd985;margin-top:12px;font-size:.9rem}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="fireworks"></canvas>
+<main>
+<section class="card">
+  <div class="eyebrow">A little celebration, a lot of good wishes</div>
+  <div class="spark">✦ ✧ ✦</div>
+  <h1>Happy New Year<span>2027</span></h1>
+  <div id="recipient">Dear Someone</div>
+  <div id="relation">A special wish for you</div>
+  <div class="divider"></div>
+  <p id="wish"></p>
+  <div class="signature" id="signature">Warm wishes ❤️</div>
+  <div class="year">2027</div>
+  <div class="controls">
+    <button id="more">🎆 More Crackers!</button>
+  </div>
+  <div class="hint">A devotional New Year song is playing softly in the background.</div>
+  <audio id="bgMusic" src="background-song.mp3" autoplay loop preload="auto"></audio>
+  <div id="error"></div>
+</section>
+<div class="footer">New beginnings · Bigger dreams · Beautiful moments</div>
+</main>
+<script>
+(() => {
+  const params = new URLSearchParams(window.location.search);
+  const rawName = (params.get("to") || "Someone special").trim();
+  const rawRel = (params.get("rel") || "dost").trim().toLowerCase();
+  const safeName = rawName.slice(0, 60) || "Someone special";
+  const messages = {
+    papa: {
+      label: "For the one who taught me strength",
+      greeting: `Dear Papa, ${safeName}`,
+      text: `Naya saal aapke liye achhi sehat, sukoon aur dher saari khushiyan lekar aaye. Aapki mehnat, aapki seekh aur aapka pyaar meri zindagi ki sabse badi taaqat hai.\\n\\nDua hai ki 2027 mein aapki har subah muskurahat se shuru ho aur har shaam sukoon ke saath guzre. Aap hamesha sehatmand aur khush rahein. Aapka saath mere liye sabse anmol tohfa hai. ❤️`,
+      sign: "Bahut saara pyaar — aapka Shubham"
+    },
+    bhaiya: {
+      label: "For my guide, support & partner in crime",
+      greeting: `Dear Bhaiya, ${safeName}`,
+      text: `Naya saal aapke liye naye opportunities, career mein growth, strong health aur endless happiness lekar aaye. Aap hamesha aise hi guide karte rahein aur har challenge ko confidence ke saath win karein.\\n\\n2027 mein aapke saare plans execute hon, har goal achieve ho aur life ka graph hamesha upward trend mein rahe. Happy New Year, Bhaiya! 🎉`,
+      sign: "Respect & lots of love — Shubham"
+    },
+    didi: {
+      label: "For my forever well-wisher",
+      greeting: `Dear Didi, ${safeName}`,
+      text: `Aapki life ka har din pyaar, positivity aur khushiyon se bhara rahe. 2027 aapke liye beautiful memories, naye achievements, good health aur har woh wajah laaye jo aapke chehre par smile le aaye.\\n\\nAap hamesha khush rahein, aapke sapne poore hon aur aapko har kadam par success aur apno ka pyaar mile. Happy New Year, Didi! ❤️`,
+      sign: "Dher saara pyaar — Shubham"
+    },
+    bhabhi: {
+      label: "For someone who makes family warmer",
+      greeting: `Dear Bhabhi, ${safeName}`,
+      text: `Naye saal ki dher saari shubhkamnayein! 2027 aapke jeevan mein happiness, good health, peace aur success ke naye rang bhare. Ghar mein hamesha hasi, pyaar aur positive vibes bani rahein.\\n\\nAapki har wish poori ho aur aane wala saal aapke liye yaadgaar aur khoobsurat rahe. Happy New Year, Bhabhi! 🌸`,
+      sign: "Warm wishes — Shubham"
+    },
+    senior: {
+      label: "With respect and best wishes",
+      greeting: `Respected ${safeName}`,
+      text: `Wishing you a very Happy New Year 2027! May the year ahead bring you good health, professional growth, new achievements and continued success.\\n\\nMay your experience keep inspiring others, your efforts lead to remarkable results, and every new opportunity open the door to greater possibilities. Wishing you and your family happiness and prosperity.`,
+      sign: "With regards — Shubham"
+    },
+    seniors: {
+      label: "With respect and best wishes",
+      greeting: `Respected ${safeName}`,
+      text: `Wishing you a very Happy New Year 2027! May the year ahead bring you good health, professional growth, new achievements and continued success.\\n\\nMay your experience keep inspiring others, your efforts lead to remarkable results, and every new opportunity open the door to greater possibilities. Wishing you and your family happiness and prosperity.`,
+      sign: "With regards — Shubham"
+    },
+    junior: {
+      label: "For the next generation of achievers",
+      greeting: `Dear ${safeName}`,
+      text: `Happy New Year 2027! Keep learning, keep building and never stop believing in your potential. May this year bring you exciting opportunities, valuable experiences, new skills and well-deserved success.\\n\\nRemember: progress matters more than perfection. Stay curious, stay consistent, and make this year your strongest version yet. All the best! 🚀`,
+      sign: "Keep growing — Shubham"
+    },
+    juniors: {
+      label: "For the next generation of achievers",
+      greeting: `Dear ${safeName}`,
+      text: `Happy New Year 2027! Keep learning, keep building and never stop believing in your potential. May this year bring you exciting opportunities, valuable experiences, new skills and well-deserved success.\\n\\nRemember: progress matters more than perfection. Stay curious, stay consistent, and make this year your strongest version yet. All the best! 🚀`,
+      sign: "Keep growing — Shubham"
+    },
+    chote: {
+      label: "For my younger champ",
+      greeting: `Dear ${safeName}`,
+      text: `Naya saal mubarak ho, champ! 2027 tumhare liye naye adventures, zabardast opportunities, success aur unlimited masti lekar aaye. Apne dreams bade rakhna, mehnat karte rehna aur khud par bharosa kabhi kam mat hone dena.\\n\\nHamesha haste raho, seekhte raho aur apni family ka naam roshan karo. This year is yours! 🔥`,
+      sign: "Big brother wali wishes — Shubham"
+    },
+    dost: {
+      label: "For the friend who makes life fun",
+      greeting: `Dear ${safeName}`,
+      text: `Naya saal tere liye happiness ka unlimited data pack, success ki superfast speed aur problems ka permanent logout lekar aaye! 😂\\n\\nDosti bani rahe, plans successful hon, trips pending na rahein aur har din ek nayi story banaye. Jo sapne dekhe hain, 2027 mein unhe reality bana daal. Happy New Year, mere dost! 🥳`,
+      sign: "Cheers to our friendship — Shubham"
+    },
+    friend: {
+      label: "For the friend who makes life fun",
+      greeting: `Dear ${safeName}`,
+      text: `May 2027 bring you unforgettable memories, exciting adventures, good health and success in everything you pursue. May our friendship keep getting stronger, our plans finally happen, and laughter always find its way into our days. Keep shining and chasing those big dreams. Happy New Year! 🥳`,
+      sign: "Cheers to our friendship — Shubham"
+    }
+  };
+  const fallback = messages.dost;
+  const item = messages[rawRel] || fallback;
+  document.getElementById("recipient").textContent = item.greeting;
+  document.getElementById("relation").textContent = item.label;
+  document.getElementById("wish").textContent = item.text.replace(/\\n/g, "\n");
+  document.getElementById("signature").textContent = item.sign;
+
+  // Continuous animated fireworks, with extra bursts on button press.
+  const canvas = document.getElementById("fireworks");
+  const ctx = canvas.getContext("2d");
+  let w, h, dpr, particles = [], rockets = [], lastLaunch = 0;
+  const colors = ["#ffd985","#ff6b8a","#8be9fd","#b8f28b","#d7a7ff","#ffffff"];
+  function resize(){
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth; h = window.innerHeight;
+    canvas.width = Math.floor(w*dpr); canvas.height = Math.floor(h*dpr);
+    canvas.style.width = w+"px"; canvas.style.height = h+"px";
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+  }
+  window.addEventListener("resize", resize); resize();
+  function burst(x,y,power=1){
+    const count = Math.floor(48*power);
+    const color = colors[Math.floor(Math.random()*colors.length)];
+    for(let i=0;i<count;i++){
+      const angle = Math.random()*Math.PI*2;
+      const speed = (1.1+Math.random()*4.2)*power;
+      particles.push({x,y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+        life:55+Math.random()*35,max:90,size:1+Math.random()*2.2,color});
+    }
+  }
+  function launch(power=1){
+    const x = 35+Math.random()*(w-70), y = h*(.15+Math.random()*.48);
+    rockets.push({x, y:h+8, target:y, vx:(x-w/2)*.001, power,
+      color:colors[Math.floor(Math.random()*colors.length)]});
+  }
+  document.getElementById("more").addEventListener("click",()=>{
+    for(let i=0;i<5;i++) setTimeout(()=>launch(1.25),i*130);
+    for(let i=0;i<3;i++) setTimeout(()=>burst(w*(.18+Math.random()*.64),h*(.18+Math.random()*.45),1.1),i*170);
+  });
+  // Soft background music. Browsers may require one tap before audio can start.
+  const bgMusic = document.getElementById("bgMusic");
+  bgMusic.volume = 0.18;
+  const startMusic = () => bgMusic.play().catch(() => {});
+  startMusic();
+  document.addEventListener("pointerdown", startMusic, { once: true });
+  document.addEventListener("keydown", startMusic, { once: true });
+  function frame(t){
+    ctx.clearRect(0,0,w,h);
+    if(t-lastLaunch>850){launch(.8);lastLaunch=t;}
+    rockets=rockets.filter(r=>{
+      r.x+=r.vx*10; r.y-=5.5;
+      ctx.beginPath();ctx.arc(r.x,r.y,2,0,Math.PI*2);ctx.fillStyle=r.color;ctx.fill();
+      if(r.y<=r.target){burst(r.x,r.y,r.power);return false;} return true;
+    });
+    particles=particles.filter(p=>{
+      p.x+=p.vx;p.y+=p.vy;p.vy+=.035;p.vx*=.986;p.vy*=.986;p.life--;
+      ctx.globalAlpha=Math.max(0,p.life/ p.max);
+      ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fillStyle=p.color;ctx.fill();
+      return p.life>0;
+    });
+    ctx.globalAlpha=1;
+    requestAnimationFrame(frame);
+  }
+  // A few opening fireworks, then the sky continues to sparkle.
+  for(let i=0;i<4;i++)setTimeout(()=>launch(1),i*380);
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
